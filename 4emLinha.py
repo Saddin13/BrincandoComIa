@@ -15,25 +15,82 @@ def avaliar_tabuleiro(tabuleiro):
     return pontuacao
 
 # 1. Esta é a função que o main vai chamar
+# Atualizamos a chamada principal para incluir o Alpha e Beta iniciais
 def escolha_ia_inteligente(tabuleiro, profundidade):
-    melhor_pontuacao = -float('inf')
+    melhor_pontuacao = -math.inf
     coluna_ideal = random.choice([c for c in range(7) if coluna_valida(tabuleiro, c)])
 
-    # Testa cada uma das 7 colunas
     for col in range(7):
         if coluna_valida(tabuleiro, col):
-            # Cria uma cópia para não sujar o jogo real
             temp_tabuleiro = copy.deepcopy(tabuleiro)
-            fazer_jogada_simulada(temp_tabuleiro, col, 2) # 2 é a IA
+            fazer_jogada_simulada(temp_tabuleiro, col, 2) 
             
-            # Pergunta ao Minimax: "Vale a pena jogar aqui?"
-            pontuacao = minimax(temp_tabuleiro, profundidade - 1, False)
+            # AQUI: Adicionamos -infinito (Alpha) e +infinito (Beta)
+            pontuacao = minimax(temp_tabuleiro, profundidade - 1, False, -math.inf, math.inf)
             
             if pontuacao > melhor_pontuacao:
                 melhor_pontuacao = pontuacao
                 coluna_ideal = col
                 
     return coluna_ideal
+
+
+# Esqueleto do Minimax AGORA COM ALPHA E BETA
+def minimax(tabuleiro, profundidade, maximizando_jogador, alpha, beta):
+    
+    vitoria = verificador(tabuleiro)
+    if vitoria == 2: 
+        return 100000000 
+    elif vitoria == 1: 
+        return -100000000
+    elif profundidade == 0:
+        return avaliar_tabuleiro(tabuleiro) 
+
+    # TURNO DA IA (MAX)
+    if maximizando_jogador:
+        maior_pontuacao = -math.inf 
+        
+        for coluna in range(7):
+            if coluna_valida(tabuleiro, coluna):
+                tabuleiro_temporario = copy.deepcopy(tabuleiro)
+                fazer_jogada_temp(tabuleiro_temporario, coluna, 2)
+                
+                # Passa o alpha e beta para o próximo nível
+                pontuacao = minimax(tabuleiro_temporario, profundidade - 1, False, alpha, beta)
+                
+                if pontuacao > maior_pontuacao:
+                    maior_pontuacao = pontuacao
+                
+                # -------- A MAGIA DA PODA AQUI --------
+                alpha = max(alpha, pontuacao)
+                if beta <= alpha:
+                    break # Corta o loop! Achamos uma refutação.
+                # --------------------------------------
+                    
+        return maior_pontuacao
+
+    # TURNO DO HUMANO (MIN)
+    else:
+        menor_pontuacao = math.inf 
+        
+        for coluna in range(7):
+            if coluna_valida(tabuleiro, coluna):
+                tabuleiro_temporario = copy.deepcopy(tabuleiro)
+                fazer_jogada_temp(tabuleiro_temporario, coluna, 1) 
+                
+                # Passa o alpha e beta para o próximo nível
+                pontuacao = minimax(tabuleiro_temporario, profundidade - 1, True, alpha, beta)
+                
+                if pontuacao < menor_pontuacao:
+                    menor_pontuacao = pontuacao
+                
+                # -------- A MAGIA DA PODA AQUI --------
+                beta = min(beta, pontuacao)
+                if beta <= alpha:
+                    break # Corta o loop! A IA não vai deixar o humano chegar nesse cenário.
+                # --------------------------------------
+                    
+        return menor_pontuacao
 
 # Verifica se a coluna ainda tem espaço (olhando a linha do topo, índice 0)
 def coluna_valida(tabuleiro, col):
@@ -49,57 +106,6 @@ def fazer_jogada_temp(tabuleiro, col, jogador):
 
 # Para a primeira versão não dar erro, vamos usar a mesma função para os dois nomes que usamos
 fazer_jogada_simulada = fazer_jogada_temp
-
-# Esqueleto do Minimax
-def minimax(tabuleiro, profundidade, maximizando_jogador):
-    
-    # 1. CONDIÇÃO DE PARADA: 
-    # Alguém ganhou? O tabuleiro encheu? Ou atingimos o limite de profundidade?
-    vitoria = verificador(tabuleiro)
-    if vitoria == 2: # IA (Jogador 2) ganhou
-        return 100000000 
-    elif vitoria == 1: # Humano (Jogador 1) ganhou
-        return -100000000
-    elif profundidade == 0:
-        # Se não pode olhar mais para o futuro, dá uma nota para o tabuleiro atual
-        # (Nós precisaremos criar uma função 'avaliar_tabuleiro' depois)
-        return avaliar_tabuleiro(tabuleiro) 
-
-    # 2. TURNO DA IA (MAX)
-    if maximizando_jogador:
-        maior_pontuacao = -math.inf # Começa com o menor número possível
-        
-        # Testa todas as colunas possíveis (0 a 6)
-        for coluna in range(7):
-            if coluna_valida(tabuleiro, coluna):
-                # Faz uma cópia do tabuleiro para não estragar o jogo real
-                tabuleiro_temporario = copy.deepcopy(tabuleiro)
-                fazer_jogada_temp(tabuleiro_temporario, coluna, 2) # 2 = IA
-                
-                # Chama o minimax para ver a resposta do humano (profundidade - 1)
-                pontuacao = minimax(tabuleiro_temporario, profundidade - 1, False)
-                
-                if pontuacao > maior_pontuacao:
-                    maior_pontuacao = pontuacao
-                    
-        return maior_pontuacao
-
-    # 3. TURNO DO HUMANO (MIN)
-    else:
-        menor_pontuacao = math.inf # Começa com o maior número possível
-        
-        for coluna in range(7):
-            if coluna_valida(tabuleiro, coluna):
-                tabuleiro_temporario = copy.deepcopy(tabuleiro)
-                fazer_jogada_temp(tabuleiro_temporario, coluna, 1) # 1 = Humano
-                
-                # Chama o minimax para ver a resposta da IA (profundidade - 1)
-                pontuacao = minimax(tabuleiro_temporario, profundidade - 1, True)
-                
-                if pontuacao < menor_pontuacao:
-                    menor_pontuacao = pontuacao
-                    
-        return menor_pontuacao
 
 def matriz(marca):
     print("\t1\t2\t3\t4\t5\t6\t7\n")

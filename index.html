@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4 em Linha - IA vs Humano</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>4 em Linha <span>vs Inteligência Artificial</span></h1>
+        </header>
+
+        <main class="game-area">
+            <section class="board-section">
+                <div class="status-bar" id="status">Sua vez! Escolha uma coluna.</div>
+                <div class="preview-row" id="previewRow"></div>
+                <div class="board" id="board">
+                    <!-- Gerado pelo JS -->
+                </div>
+                <button class="btn-restart" id="btnRestart">Reiniciar Jogo</button>
+            </section>
+
+            <aside class="sidebar">
+                <div class="history-panel">
+                    <h2>Histórico de Lances</h2>
+                    <div class="history-headers">
+                        <span>#</span>
+                        <span class="player-header">Você (Verde)</span>
+                        <span class="ai-header">IA (Roxo)</span>
+                    </div>
+                    <ul class="move-list" id="moveList">
+                        <!-- Lances gerados pelo JS -->
+                    </ul>
+                </div>
+            </aside>
+        </main>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
